@@ -1,28 +1,32 @@
 # smart-soil-irrigation-arduino
-Automated Arduino-based plant irrigation system using soil-moisture sensing and relay pump control.
 # Smart Soil-Moisture Plant Irrigation System 
 
-An automated microcontroller-based irrigation prototype built to prevent over-watering and conserve water by monitoring real-time soil moisture levels and triggering a water pump only when soil dryness crosses a calibrated threshold.
+An automated Arduino-based irrigation controller that monitors real-time soil moisture, filters analog sensor noise, and regulates a water pump with LED status indicators and piezo buzzer safety alerts.
 
 ---
 
-### ⚙️ Components Used
+### ⚙️ Hardware & Pinout
 - **Microcontroller:** Arduino Uno (ATmega328P)
-- **Sensor:** Capacitive / Resistive Soil Moisture Sensor
-- **Actuator & Switching:** 5V Single-Channel Relay Module + Mini DC Submersible Water Pump
-- **Power & Wiring:** Jumper wires, breadboard, 5V–9V DC power supply
+- **Sensor:** Capacitive / Resistive Soil Moisture Sensor (`A0`)
+- **Actuator:** 5V Active-LOW Relay Module (`D7`) + Mini DC Submersible Water Pump
+- **Visual & Audio Alerts:**
+  - **Green LED (`D4`):** Optimal soil hydration indicator
+  - **Red LED (`D5`):** Dry soil / sensor fault indicator
+  - **Piezo Buzzer (`D6`):** Audio alarm for sensor disconnect/short or 15-second pump timeout
+- **Power & Prototyping:** Breadboard, jumper wires, 5V–9V DC power supply
 
 ---
 
-### 🔄 How It Works
-1. The **soil moisture sensor** continuously reads analog moisture levels (`A0`) from the plant soil.
-2. The **Arduino Uno** maps and compares the reading against a calibrated dry-soil threshold.
-3. When the soil drops below the moisture threshold, the Arduino triggers the **5V relay module** (`D7`) to switch ON the **DC water pump**.
-4. Once sufficient moisture is restored, the relay automatically cuts power to the pump, preventing water waste and root rot.
+### 🔄 System Operation
+1. **Filtered Moisture Sensing:** Reads analog soil moisture (`A0`) every `500 ms` through a 10-sample moving-average filter and converts it to `0–100%`.
+2. **Hysteresis Pump Control:** Switches the water pump **ON** (`D7`) at `<= 35%` moisture and turns it **OFF** at `>= 68%` moisture.
+3. **LED & Buzzer Safety Protection:** Lights the **Green LED** when hydrated and the **Red LED** when dry. If the sensor disconnects or the pump runs continuously past the `15-second` fail-safe limit, pump power cuts off immediately and the **Piezo Buzzer** sounds an alert.
 
 ---
 
-### 📂 Repository Contents
-- `irrigation.ino` — Arduino C++ source code
+### 📂 Files
+- `irrigation.ino` — Filtered & fail-safe Arduino C++ source code
+- `README.md` — Project overview and hardware wiring
+
 - `circuit_diagram.png` — Wiring schematic (Tinkercad / breadboard layout)
 - `README.md` — Project overview and hardware specifications
